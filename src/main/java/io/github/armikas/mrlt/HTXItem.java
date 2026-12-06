@@ -10,8 +10,13 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.Minecraft;
 
 public class HTXItem extends Item {
+
+    private static final int NO_SELECTION = 0;
+    private static final int MIN_SIGNAL_LEVEL = 1;
+    private static final int MAX_SIGNAL_LEVEL = 14;
 
     public HTXItem(Properties properties) {
         super(properties);
@@ -48,16 +53,9 @@ public class HTXItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        if (!player.isShiftKeyDown()
-                && !level.isClientSide()
-                && stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
-
-            UUID receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
-            HRXBlockEntity receiver = ReceiverRegistry.get(receiverId);
-
-            if (receiver != null) {
-                receiver.receiveSignal(7);
-            }
+        if (!player.isShiftKeyDown() && level.isClientSide()) {
+            Minecraft.getInstance().setScreen(new HTXSelectionScreen());
+            return InteractionResultHolder.success(stack);
         }
 
         if (player.isShiftKeyDown() && !level.isClientSide()) {
@@ -73,5 +71,21 @@ public class HTXItem extends Item {
             }
         }
         return super.use(level, player, hand);
+    }
+    private void transmitLevel(ItemStack stack, int signalLevel) {
+        if (signalLevel < MIN_SIGNAL_LEVEL || signalLevel > MAX_SIGNAL_LEVEL) {
+            return;
+        }
+        UUID receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
+
+        if (receiverId == null) {
+            return;
+        }
+
+        HRXBlockEntity receiver = ReceiverRegistry.get(receiverId);
+
+        if (receiver != null) {
+            receiver.receiveSignal(signalLevel);
+        }
     }
 }
