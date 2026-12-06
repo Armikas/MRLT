@@ -48,6 +48,18 @@ public class HTXItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        if (!player.isShiftKeyDown()
+                && !level.isClientSide()
+                && stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
+
+            UUID receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
+            HRXBlockEntity receiver = ReceiverRegistry.get(receiverId);
+
+            if (receiver != null) {
+                receiver.receiveSignal(7);
+            }
+        }
+
         if (player.isShiftKeyDown() && !level.isClientSide()) {
 
             if (stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
