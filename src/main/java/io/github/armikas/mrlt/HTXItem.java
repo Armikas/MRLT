@@ -54,7 +54,7 @@ public class HTXItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!player.isShiftKeyDown() && level.isClientSide()) {
-            Minecraft.getInstance().setScreen(new HTXSelectionScreen());
+            Minecraft.getInstance().setScreen(new HTXSelectionScreen(hand));
             return InteractionResultHolder.success(stack);
         }
 

@@ -45,6 +45,7 @@ public class MRLT {
         BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        modEventBus.addListener(MRLTNetworking::register);
         modEventBus.addListener(this::addCreative);
     }
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

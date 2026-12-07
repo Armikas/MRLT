@@ -3,6 +3,8 @@ package io.github.armikas.mrlt;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphics;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.world.InteractionHand;
 
 public class HTXSelectionScreen extends Screen {
 
@@ -10,21 +12,44 @@ public class HTXSelectionScreen extends Screen {
     private static final int MIN_SIGNAL_LEVEL = 1;
     private static final int MAX_SIGNAL_LEVEL = 14;
     private int selectedLevel = NO_SELECTION;
+    private final InteractionHand hand;
 
 
-    public HTXSelectionScreen() {
+    public HTXSelectionScreen(InteractionHand hand) {
         super(Component.literal("HTX Destination Selector"));
+        this.hand = hand;
     }
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY > 0) {
+        if (scrollY < 0) {
             selectedLevel = Math.min(selectedLevel + 1, MAX_SIGNAL_LEVEL);
-        } else if (scrollY < 0) {
+        } else if (scrollY > 0) {
             selectedLevel = Math.max(selectedLevel - 1, NO_SELECTION);
         }
 
         return true;
     }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0
+                && selectedLevel >= MIN_SIGNAL_LEVEL
+                && selectedLevel <= MAX_SIGNAL_LEVEL) {
+
+            PacketDistributor.sendToServer(
+                    new HTXTransmitPayload(
+                            selectedLevel,
+                            hand == InteractionHand.OFF_HAND
+                    )
+            );
+            this.onClose();
+
+            return true;
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
