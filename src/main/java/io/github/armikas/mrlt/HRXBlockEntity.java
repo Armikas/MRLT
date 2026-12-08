@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import org.jetbrains.annotations.NotNull;
 
 public class HRXBlockEntity extends BlockEntity {
 
@@ -19,12 +20,16 @@ public class HRXBlockEntity extends BlockEntity {
         super(MRLT.HRX_BLOCK_ENTITY.get(), pos, state);
     }
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveAdditional(
+            @NotNull CompoundTag tag,
+            @NotNull HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putUUID(RECEIVER_ID_TAG, receiverId);
     }
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void loadAdditional(
+            @NotNull CompoundTag tag,
+            @NotNull HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
 
         if (tag.hasUUID(RECEIVER_ID_TAG)) {
@@ -41,15 +46,12 @@ public class HRXBlockEntity extends BlockEntity {
         outputLevel = level;
         if (this.level != null) {
             this.level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-        }
-        if (this.level != null) {
             this.level.scheduleTick(
                     worldPosition,
                     getBlockState().getBlock(),
                     PULSE_DURATION_TICKS
             );
         }
-        MRLT.LOGGER.info("HRX {} received test signal level {}", receiverId, level);
     }
     public void resetOutput() {
         outputLevel = 0;

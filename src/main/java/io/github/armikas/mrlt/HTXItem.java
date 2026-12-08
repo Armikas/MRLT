@@ -11,29 +11,44 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.Minecraft;
+import org.jetbrains.annotations.NotNull;
 
 public class HTXItem extends Item {
-
-    private static final int NO_SELECTION = 0;
-    private static final int MIN_SIGNAL_LEVEL = 1;
-    private static final int MAX_SIGNAL_LEVEL = 14;
 
     public HTXItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext context) {
-        if (!context.getLevel().isClientSide()
-                && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof HRXBlockEntity hrx) {
+    public @NotNull InteractionResult useOn(UseOnContext context) {
+
+        if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof HRXBlockEntity hrx) {
+
+            // The client consumes the HRX interaction without opening the selector.
+            // Binding changes and feedback remain server-authoritative.
+            if (context.getLevel().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
 
             ItemStack stack = context.getItemInHand();
 
-            if (stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
-                context.getPlayer().displayClientMessage(
-                        Component.literal("HTX is already bound. Unbind it first."),
-                        true
-                );
+            UUID existingReceiverId =
+                    stack.get(ModDataComponents.BOUND_RECEIVER.get());
+
+            if (existingReceiverId != null) {
+
+                UUID clickedReceiverId = hrx.getReceiverId();
+
+                String message = existingReceiverId.equals(clickedReceiverId)
+                        ? "HTX already bound to this HRX"
+                        : "HTX already bound to another HRX";
+
+                if (context.getPlayer() instanceof Player player) {
+                    player.displayClientMessage(
+                            Component.literal(message),
+                            true
+                    );
+                }
 
                 return InteractionResult.SUCCESS;
             }
@@ -41,19 +56,34 @@ public class HTXItem extends Item {
             UUID receiverId = hrx.getReceiverId();
             stack.set(ModDataComponents.BOUND_RECEIVER.get(), receiverId);
 
-            context.getPlayer().displayClientMessage(
-                    Component.literal("HTX bound to HRX"),
-                    true
-            );
+            if (context.getPlayer() instanceof Player player) {
+                player.displayClientMessage(
+                        Component.literal("HTX bound to HRX"),
+                        true
+                );
+            }
             return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
     }
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(
+            @NotNull Level level,
+            @NotNull Player player,
+            @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!player.isShiftKeyDown() && level.isClientSide()) {
+
+            // An unbound HTX has no destination to select.
+            if (!stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
+                player.displayClientMessage(
+                        Component.literal("HTX not bound"),
+                        true
+                );
+                return InteractionResultHolder.success(stack);
+            }
+
             Minecraft.getInstance().setScreen(new HTXSelectionScreen(hand));
             return InteractionResultHolder.success(stack);
         }
@@ -72,20 +102,5 @@ public class HTXItem extends Item {
         }
         return super.use(level, player, hand);
     }
-    private void transmitLevel(ItemStack stack, int signalLevel) {
-        if (signalLevel < MIN_SIGNAL_LEVEL || signalLevel > MAX_SIGNAL_LEVEL) {
-            return;
-        }
-        UUID receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
 
-        if (receiverId == null) {
-            return;
-        }
-
-        HRXBlockEntity receiver = ReceiverRegistry.get(receiverId);
-
-        if (receiver != null) {
-            receiver.receiveSignal(signalLevel);
-        }
-    }
 }
