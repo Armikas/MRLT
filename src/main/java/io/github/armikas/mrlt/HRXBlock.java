@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.NotNull;
 
 public class HRXBlock extends Block implements EntityBlock {
 
@@ -17,32 +18,34 @@ public class HRXBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(
+            @NotNull BlockPos pos,
+            @NotNull BlockState state) {
         return new HRXBlockEntity(pos, state);
     }
 
     @Override
-    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    protected int getSignal(
+            @NotNull BlockState state,
+            @NotNull BlockGetter level,
+            @NotNull BlockPos pos,
+            @NotNull Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-
         if (blockEntity instanceof HRXBlockEntity hrx) {
             return hrx.getOutputLevel();
         }
-
         return 0;
     }
+
     @Override
     protected void tick(
-            BlockState state,
-            ServerLevel level,
-            BlockPos pos,
-            RandomSource random
-    ) {
+            @NotNull BlockState state,
+            @NotNull ServerLevel level,
+            @NotNull BlockPos pos,
+            @NotNull RandomSource random) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-
         if (blockEntity instanceof HRXBlockEntity hrx) {
             hrx.resetOutput();
         }
     }
-
 }

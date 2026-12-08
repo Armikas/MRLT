@@ -1,6 +1,5 @@
 package io.github.armikas.mrlt;
 
-import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -13,15 +12,12 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(MRLT.MODID)
 public class MRLT {
     // Define mod id in a common place for everything to reference
     public static final String MODID = "mrlt";
-    // Directly reference a slf4j logger
-    public static final Logger LOGGER = LogUtils.getLogger();
     // Create a Deferred Register to hold MRLT items
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);

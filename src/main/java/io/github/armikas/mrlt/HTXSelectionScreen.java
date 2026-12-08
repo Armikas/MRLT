@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.InteractionHand;
+import org.jetbrains.annotations.NotNull;
 
 public class HTXSelectionScreen extends Screen {
 
@@ -13,7 +14,6 @@ public class HTXSelectionScreen extends Screen {
     private static final int MAX_SIGNAL_LEVEL = 14;
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
-
 
     public HTXSelectionScreen(InteractionHand hand) {
         super(Component.literal("HTX Destination Selector"));
@@ -26,7 +26,6 @@ public class HTXSelectionScreen extends Screen {
         } else if (scrollY > 0) {
             selectedLevel = Math.max(selectedLevel - 1, NO_SELECTION);
         }
-
         return true;
     }
 
@@ -51,7 +50,11 @@ public class HTXSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(
+            @NotNull GuiGraphics guiGraphics,
+            int mouseX,
+            int mouseY,
+            float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         String text = selectedLevel == NO_SELECTION
