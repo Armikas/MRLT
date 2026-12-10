@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.InteractionHand;
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.glfw.GLFW;
 
 public class HTXSelectionScreen extends Screen {
 
@@ -69,4 +70,36 @@ public class HTXSelectionScreen extends Screen {
                 0xFFFFFF
         );
     }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+
+        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+            // Consume Space while the selector is open.
+            return true;
+        }
+
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+
+        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+
+            // Emergency transmission: redstone level 15.
+            PacketDistributor.sendToServer(
+                    new HTXTransmitPayload(
+                            15,
+                            hand == InteractionHand.OFF_HAND
+                    )
+            );
+
+            this.onClose();
+            return true;
+        }
+
+        return super.keyReleased(keyCode, scanCode, modifiers);
+    }
+
 }
