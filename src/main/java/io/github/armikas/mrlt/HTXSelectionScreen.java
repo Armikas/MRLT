@@ -1,28 +1,44 @@
 package io.github.armikas.mrlt;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.gui.GuiGraphics;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
-import net.minecraft.client.Minecraft;
 
 public class HTXSelectionScreen extends Screen {
 
     private static final int NO_SELECTION = 0;
     private static final int MIN_SIGNAL_LEVEL = 1;
     private static final int MAX_SIGNAL_LEVEL = 15;
+    private static final int LINE_HEIGHT = 10;
+    private static final int HEADER_HEIGHT = 14;
+
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
+
+    // Label editing state. labelBox is null while no label is being edited.
+    private EditBox labelBox;
+    private int editingChannel = NO_SELECTION;
+
+    // True only if this screen saw the Space key being pressed.
+    private boolean spaceArmed = false;
 
     public HTXSelectionScreen(InteractionHand hand) {
         super(Component.literal("HTX Channel Selector"));
         this.hand = hand;
     }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (labelBox != null) {
+            return true;
+        }
+
         if (scrollY < 0) {
             selectedLevel = Math.min(selectedLevel + 1, MAX_SIGNAL_LEVEL);
         } else if (scrollY > 0) {
@@ -33,10 +49,21 @@ public class HTXSelectionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0
-                && selectedLevel >= MIN_SIGNAL_LEVEL
-                && selectedLevel <= MAX_SIGNAL_LEVEL) {
+        // While editing a label, clicks only go to the text box; never transmit.
+        if (labelBox != null) {
+            super.mouseClicked(mouseX, mouseY, button);
+            return true;
+        }
 
+        boolean channelSelected = selectedLevel >= MIN_SIGNAL_LEVEL
+                && selectedLevel <= MAX_SIGNAL_LEVEL;
+
+        if (button == 1 && channelSelected) {
+            startEditing(selectedLevel);
+            return true;
+        }
+
+        if (button == 0 && channelSelected) {
             PacketDistributor.sendToServer(
                     new HTXTransmitPayload(
                             selectedLevel,
@@ -61,22 +88,17 @@ public class HTXSelectionScreen extends Screen {
 
         HTXConfiguration configuration = currentConfiguration();
 
-        int lineHeight = 10;
-        int headerHeight = 14;
-        int totalHeight = headerHeight
-                + HTXConfiguration.CHANNEL_COUNT * lineHeight;
-        int top = (this.height - totalHeight) / 2;
         int centerX = this.width / 2;
 
         String header = selectedLevel == NO_SELECTION
                 ? "Select Channel"
-                : "Redstone level: " + selectedLevel;
+                : "Redstone level " + selectedLevel;
 
         guiGraphics.drawCenteredString(
                 this.font,
                 header,
                 centerX,
-                top,
+                listTop(),
                 0xFFFFFF
         );
 
@@ -84,31 +106,93 @@ public class HTXSelectionScreen extends Screen {
              channel <= HTXConfiguration.CHANNEL_COUNT;
              channel++) {
 
+            // The text box is drawn on this line while it is being edited.
+            if (channel == editingChannel) {
+                continue;
+            }
+
             String label = configuration != null
                     ? configuration.channelLabel(channel)
                     : "Channel " + channel;
 
             boolean selected = channel == selectedLevel;
-            int y = top + headerHeight + (channel - 1) * lineHeight;
+            int y = lineY(channel);
 
             if (selected) {
                 guiGraphics.fill(
                         centerX - 80,
                         y - 1,
                         centerX + 80,
-                        y + lineHeight - 1,
+                        y + LINE_HEIGHT - 1,
                         0x55FFFFFF
                 );
             }
 
             guiGraphics.drawCenteredString(
                     this.font,
-                    channel + "  " + label,
+                    label,
                     centerX,
                     y,
                     selected ? 0xFFFF55 : 0xAAAAAA
             );
         }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+
+        if (labelBox != null) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER
+                    || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                saveEdit();
+                return true;
+            }
+
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                // Cancel the edit only; the selector stays open.
+                stopEditing();
+                return true;
+            }
+
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+            // Consume Space while the selector is open and remember the press.
+            spaceArmed = true;
+            return true;
+        }
+
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+
+        if (labelBox != null) {
+            return super.keyReleased(keyCode, scanCode, modifiers);
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+
+            // Quick Access: only if this screen saw the Space press.
+            if (spaceArmed) {
+                spaceArmed = false;
+
+                PacketDistributor.sendToServer(
+                        new HTXTransmitPayload(
+                                15,
+                                hand == InteractionHand.OFF_HAND
+                        )
+                );
+
+                this.onClose();
+            }
+
+            return true;
+        }
+
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
     private HTXConfiguration currentConfiguration() {
@@ -123,35 +207,87 @@ public class HTXSelectionScreen extends Screen {
                 .get(ModDataComponents.HTX_CONFIGURATION.get());
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-
-        if (keyCode == GLFW.GLFW_KEY_SPACE) {
-            // Consume Space while the selector is open.
-            return true;
-        }
-
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    private int listTop() {
+        int totalHeight = HEADER_HEIGHT
+                + HTXConfiguration.CHANNEL_COUNT * LINE_HEIGHT;
+        return (this.height - totalHeight) / 2;
     }
 
-    @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    private int lineY(int channel) {
+        return listTop() + HEADER_HEIGHT + (channel - 1) * LINE_HEIGHT;
+    }
 
-        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+    private void startEditing(int channel) {
+        HTXConfiguration configuration = currentConfiguration();
 
-            // Emergency transmission: redstone level 15.
-            PacketDistributor.sendToServer(
-                    new HTXTransmitPayload(
-                            15,
-                            hand == InteractionHand.OFF_HAND
-                    )
+        String current = configuration != null
+                ? configuration.channelLabel(channel)
+                : "Channel " + channel;
+
+        spaceArmed = false;
+        editingChannel = channel;
+
+        labelBox = new EditBox(
+                this.font,
+                this.width / 2 - 80,
+                lineY(channel) - 2,
+                160,
+                12,
+                Component.literal("Channel label")
+        );
+        labelBox.setMaxLength(HTXConfiguration.MAX_LABEL_LENGTH);
+        labelBox.setValue(current);
+
+        addRenderableWidget(labelBox);
+        setFocused(labelBox);
+        labelBox.setFocused(true);
+    }
+
+    private void saveEdit() {
+        // The server validates the label and saves it on the held HTX.
+        PacketDistributor.sendToServer(
+                new HTXConfigurePayload(
+                        editingChannel,
+                        labelBox.getValue(),
+                        hand == InteractionHand.OFF_HAND
+                )
+        );
+
+        // Client-side preview only; the server's saved copy is authoritative.
+        var player = Minecraft.getInstance().player;
+
+        if (player != null) {
+            var stack = player.getItemInHand(hand);
+
+            HTXConfiguration configuration =
+                    stack.get(ModDataComponents.HTX_CONFIGURATION.get());
+
+            if (configuration == null) {
+                configuration = HTXConfiguration.createDefault();
+            }
+
+            String label = labelBox.getValue().trim();
+
+            if (label.isEmpty()) {
+                label = "Channel " + editingChannel;
+            }
+
+            stack.set(
+                    ModDataComponents.HTX_CONFIGURATION.get(),
+                    configuration.withChannelLabel(editingChannel, label)
             );
-
-            this.onClose();
-            return true;
         }
 
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        stopEditing();
     }
 
+    private void stopEditing() {
+        if (labelBox != null) {
+            removeWidget(labelBox);
+        }
+
+        labelBox = null;
+        editingChannel = NO_SELECTION;
+        setFocused(null);
+    }
 }
