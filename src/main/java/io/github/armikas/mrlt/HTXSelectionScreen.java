@@ -13,7 +13,7 @@ public class HTXSelectionScreen extends Screen {
 
     private static final int NO_SELECTION = 0;
     private static final int MIN_SIGNAL_LEVEL = 1;
-    private static final int MAX_SIGNAL_LEVEL = 14;
+    private static final int MAX_SIGNAL_LEVEL = 15;
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
 
