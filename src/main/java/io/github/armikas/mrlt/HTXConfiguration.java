@@ -15,6 +15,7 @@ public record HTXConfiguration(
 ) {
     public static final int CHANNEL_COUNT = 15;
     public static final int DEFAULT_QUICK_ACCESS_CHANNEL = 15;
+    public static final int MAX_LABEL_LENGTH = 24;
 
     private static final Codec<List<String>> CHANNEL_LABELS_CODEC =
             Codec.STRING.listOf().comapFlatMap(
