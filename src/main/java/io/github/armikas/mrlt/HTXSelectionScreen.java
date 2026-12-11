@@ -59,51 +59,68 @@ public class HTXSelectionScreen extends Screen {
             float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-        String text = selectedLevel == NO_SELECTION
+        HTXConfiguration configuration = currentConfiguration();
+
+        int lineHeight = 10;
+        int headerHeight = 14;
+        int totalHeight = headerHeight
+                + HTXConfiguration.CHANNEL_COUNT * lineHeight;
+        int top = (this.height - totalHeight) / 2;
+        int centerX = this.width / 2;
+
+        String header = selectedLevel == NO_SELECTION
                 ? "Select destination"
                 : "Destination level: " + selectedLevel;
 
         guiGraphics.drawCenteredString(
                 this.font,
-                text,
-                this.width / 2,
-                this.height / 2,
+                header,
+                centerX,
+                top,
                 0xFFFFFF
         );
 
-        String label = currentChannelLabel();
+        for (int channel = 1;
+             channel <= HTXConfiguration.CHANNEL_COUNT;
+             channel++) {
 
-        if (label != null) {
+            String label = configuration != null
+                    ? configuration.channelLabel(channel)
+                    : "Channel " + channel;
+
+            boolean selected = channel == selectedLevel;
+            int y = top + headerHeight + (channel - 1) * lineHeight;
+
+            if (selected) {
+                guiGraphics.fill(
+                        centerX - 80,
+                        y - 1,
+                        centerX + 80,
+                        y + lineHeight - 1,
+                        0x55FFFFFF
+                );
+            }
+
             guiGraphics.drawCenteredString(
                     this.font,
-                    label,
-                    this.width / 2,
-                    this.height / 2 + 14,
-                    0xAAAAAA
+                    channel + "  " + label,
+                    centerX,
+                    y,
+                    selected ? 0xFFFF55 : 0xAAAAAA
             );
         }
     }
 
-    private String currentChannelLabel() {
-        if (selectedLevel == NO_SELECTION) {
-            return null;
-        }
-
+    private HTXConfiguration currentConfiguration() {
         var player = Minecraft.getInstance().player;
 
         if (player == null) {
             return null;
         }
 
-        HTXConfiguration configuration = player
+        return player
                 .getItemInHand(hand)
                 .get(ModDataComponents.HTX_CONFIGURATION.get());
-
-        if (configuration == null) {
-            return null;
-        }
-
-        return configuration.channelLabel(selectedLevel);
     }
 
     @Override
