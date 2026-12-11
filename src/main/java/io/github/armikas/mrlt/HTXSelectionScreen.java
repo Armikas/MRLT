@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.InteractionHand;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.Minecraft;
 
 public class HTXSelectionScreen extends Screen {
 
@@ -69,6 +70,40 @@ public class HTXSelectionScreen extends Screen {
                 this.height / 2,
                 0xFFFFFF
         );
+
+        String label = currentChannelLabel();
+
+        if (label != null) {
+            guiGraphics.drawCenteredString(
+                    this.font,
+                    label,
+                    this.width / 2,
+                    this.height / 2 + 14,
+                    0xAAAAAA
+            );
+        }
+    }
+
+    private String currentChannelLabel() {
+        if (selectedLevel == NO_SELECTION) {
+            return null;
+        }
+
+        var player = Minecraft.getInstance().player;
+
+        if (player == null) {
+            return null;
+        }
+
+        HTXConfiguration configuration = player
+                .getItemInHand(hand)
+                .get(ModDataComponents.HTX_CONFIGURATION.get());
+
+        if (configuration == null) {
+            return null;
+        }
+
+        return configuration.channelLabel(selectedLevel);
     }
 
     @Override
