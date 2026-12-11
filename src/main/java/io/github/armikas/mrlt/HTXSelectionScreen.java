@@ -18,7 +18,7 @@ public class HTXSelectionScreen extends Screen {
     private final InteractionHand hand;
 
     public HTXSelectionScreen(InteractionHand hand) {
-        super(Component.literal("HTX Destination Selector"));
+        super(Component.literal("HTX Channel Selector"));
         this.hand = hand;
     }
     @Override
@@ -69,8 +69,8 @@ public class HTXSelectionScreen extends Screen {
         int centerX = this.width / 2;
 
         String header = selectedLevel == NO_SELECTION
-                ? "Select destination"
-                : "Destination level: " + selectedLevel;
+                ? "Select Channel"
+                : "Redstone level: " + selectedLevel;
 
         guiGraphics.drawCenteredString(
                 this.font,
