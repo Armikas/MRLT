@@ -17,6 +17,7 @@ public class HTXSelectionScreen extends Screen {
     private static final int MAX_SIGNAL_LEVEL = 15;
     private static final int LINE_HEIGHT = 10;
     private static final int HEADER_HEIGHT = 14;
+    private static final int HIGHLIGHT_HALF_WIDTH = 84;
 
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
@@ -59,7 +60,11 @@ public class HTXSelectionScreen extends Screen {
                 && selectedLevel <= MAX_SIGNAL_LEVEL;
 
         if (button == 1 && channelSelected) {
-            startEditing(selectedLevel);
+            if (hasShiftDown()) {
+                assignQuickAccess(selectedLevel);
+            } else {
+                startEditing(selectedLevel);
+            }
             return true;
         }
 
@@ -120,14 +125,27 @@ public class HTXSelectionScreen extends Screen {
 
             if (selected) {
                 guiGraphics.fill(
-                        centerX - 80,
+                        centerX - HIGHLIGHT_HALF_WIDTH,
                         y - 1,
-                        centerX + 80,
+                        centerX + HIGHLIGHT_HALF_WIDTH,
                         y + LINE_HEIGHT - 1,
                         0x55FFFFFF
                 );
             }
+            if (configuration != null
+                    && configuration.quickAccessChannel() == channel) {
+                int labelWidth = this.font.width(label);
 
+                guiGraphics.drawString(
+                        this.font,
+                        "#",
+                        centerX - labelWidth / 2
+                                - this.font.width("#")
+                                - this.font.width(" "),
+                        y,
+                        0xFFAA00
+                );
+            }
             guiGraphics.drawCenteredString(
                     this.font,
                     label,
@@ -280,7 +298,32 @@ public class HTXSelectionScreen extends Screen {
 
         stopEditing();
     }
+    private void assignQuickAccess(int channel) {
+        // The server validates and saves the assignment on the held HTX.
+        PacketDistributor.sendToServer(
+                new HTXQuickAccessPayload(
+                        channel,
+                        hand == InteractionHand.OFF_HAND
+                )
+        );
 
+        // Client-side preview only; the server's saved copy is authoritative.
+        var player = Minecraft.getInstance().player;
+
+        if (player != null) {
+            var stack = player.getItemInHand(hand);
+
+            HTXConfiguration configuration =
+                    stack.get(ModDataComponents.HTX_CONFIGURATION.get());
+
+            if (configuration != null) {
+                stack.set(
+                        ModDataComponents.HTX_CONFIGURATION.get(),
+                        configuration.withQuickAccessChannel(channel)
+                );
+            }
+        }
+    }
     private void stopEditing() {
         if (labelBox != null) {
             removeWidget(labelBox);
