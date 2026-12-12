@@ -107,6 +107,19 @@ public class HTXSelectionScreen extends Screen {
                 0xFFFFFF
         );
 
+        var player = Minecraft.getInstance().player;
+
+        if (player != null) {
+            guiGraphics.drawCenteredString(
+                    this.font,
+                    player.getItemInHand(hand).getHoverName().copy()
+                            .withStyle(net.minecraft.ChatFormatting.UNDERLINE),
+                    centerX,
+                    listTop() - LINE_HEIGHT - 4,
+                    0x55FFFF
+            );
+        }
+
         for (int channel = 1;
              channel <= HTXConfiguration.CHANNEL_COUNT;
              channel++) {
