@@ -73,6 +73,11 @@ public final class MRLTNetworking {
                 HTXConfigurePayload.STREAM_CODEC,
                 MRLTNetworking::handleConfigure
         );
+        registrar.playToServer(
+                HTXQuickAccessPayload.TYPE,
+                HTXQuickAccessPayload.STREAM_CODEC,
+                MRLTNetworking::handleQuickAccess
+        );
     }
     private static void handleConfigure(
             HTXConfigurePayload payload,
@@ -121,6 +126,42 @@ public final class MRLTNetworking {
         stack.set(
                 ModDataComponents.HTX_CONFIGURATION.get(),
                 configuration.withChannelLabel(payload.channel(), label)
+        );
+    }
+    private static void handleQuickAccess(
+            HTXQuickAccessPayload payload,
+            IPayloadContext context
+    ) {
+        // Reject channels outside 1-15.
+        if (payload.channel() < 1
+                || payload.channel() > HTXConfiguration.CHANNEL_COUNT) {
+            return;
+        }
+
+        var player = context.player();
+
+        var hand = payload.offHand()
+                ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        var stack = player.getItemInHand(hand);
+
+        // The player must hold a bound HTX; configuration exists only while bound.
+        if (!stack.is(MRLT.HTX.get())
+                || !stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
+            return;
+        }
+
+        HTXConfiguration configuration =
+                stack.get(ModDataComponents.HTX_CONFIGURATION.get());
+
+        if (configuration == null) {
+            configuration = HTXConfiguration.createDefault();
+        }
+
+        stack.set(
+                ModDataComponents.HTX_CONFIGURATION.get(),
+                configuration.withQuickAccessChannel(payload.channel())
         );
     }
 }
