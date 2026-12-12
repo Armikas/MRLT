@@ -197,9 +197,15 @@ public class HTXSelectionScreen extends Screen {
             if (spaceArmed) {
                 spaceArmed = false;
 
+                HTXConfiguration configuration = currentConfiguration();
+
+                int quickAccessChannel = configuration != null
+                        ? configuration.quickAccessChannel()
+                        : HTXConfiguration.DEFAULT_QUICK_ACCESS_CHANNEL;
+
                 PacketDistributor.sendToServer(
                         new HTXTransmitPayload(
-                                15,
+                                quickAccessChannel,
                                 hand == InteractionHand.OFF_HAND
                         )
                 );
