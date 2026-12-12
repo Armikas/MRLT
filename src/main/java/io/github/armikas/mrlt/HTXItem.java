@@ -104,20 +104,12 @@ public class HTXItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
-        if (player.isShiftKeyDown() &&!level.isClientSide()) {
+        if (player.isShiftKeyDown() && level.isClientSide()) {
+            // Unbinding needs confirmation; the server performs it after the
+            // player confirms (see MRLTNetworking.handleUnbind).
             if (stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
-                stack.remove(
-                        ModDataComponents.BOUND_RECEIVER.get()
-                );
-
-                stack.remove(
-                        ModDataComponents.HTX_CONFIGURATION.get()
-                );
-
-                player.displayClientMessage(
-                        Component.literal("HTX unbound"),
-                        true
-                );
+                Minecraft.getInstance()
+                        .setScreen(new HTXUnbindConfirmScreen(hand));
 
                 return InteractionResultHolder.success(stack);
             }

@@ -78,6 +78,11 @@ public final class MRLTNetworking {
                 HTXQuickAccessPayload.STREAM_CODEC,
                 MRLTNetworking::handleQuickAccess
         );
+        registrar.playToServer(
+                HTXUnbindPayload.TYPE,
+                HTXUnbindPayload.STREAM_CODEC,
+                MRLTNetworking::handleUnbind
+        );
     }
     private static void handleConfigure(
             HTXConfigurePayload payload,
@@ -162,6 +167,33 @@ public final class MRLTNetworking {
         stack.set(
                 ModDataComponents.HTX_CONFIGURATION.get(),
                 configuration.withQuickAccessChannel(payload.channel())
+        );
+    }
+    private static void handleUnbind(
+            HTXUnbindPayload payload,
+            IPayloadContext context
+    ) {
+        var player = context.player();
+
+        var hand = payload.offHand()
+                ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        var stack = player.getItemInHand(hand);
+
+        // The player must actually hold a bound HTX.
+        if (!stack.is(MRLT.HTX.get())
+                || !stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
+            return;
+        }
+
+        // Unbinding clears the binding and all binding-specific configuration.
+        stack.remove(ModDataComponents.BOUND_RECEIVER.get());
+        stack.remove(ModDataComponents.HTX_CONFIGURATION.get());
+
+        player.displayClientMessage(
+                net.minecraft.network.chat.Component.literal("HTX unbound"),
+                true
         );
     }
 }
