@@ -72,7 +72,8 @@ public class HTXSelectionScreen extends Screen {
             PacketDistributor.sendToServer(
                     new HTXTransmitPayload(
                             selectedLevel,
-                            hand == InteractionHand.OFF_HAND
+                            hand == InteractionHand.OFF_HAND,
+                            false
                     )
             );
             this.onClose();
@@ -219,7 +220,8 @@ public class HTXSelectionScreen extends Screen {
                 PacketDistributor.sendToServer(
                         new HTXTransmitPayload(
                                 quickAccessChannel,
-                                hand == InteractionHand.OFF_HAND
+                                hand == InteractionHand.OFF_HAND,
+                                true
                         )
                 );
 

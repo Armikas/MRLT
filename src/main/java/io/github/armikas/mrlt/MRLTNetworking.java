@@ -15,58 +15,7 @@ public final class MRLTNetworking {
         registrar.playToServer(
                 HTXTransmitPayload.TYPE,
                 HTXTransmitPayload.STREAM_CODEC,
-                (payload, context) -> {
-
-                    // Reject invalid redstone levels.
-                    // Accept normal destination levels (1-14)
-                    // and the reserved emergency level (15).
-                    if (payload.signalLevel() < 1 || payload.signalLevel() > 15) {
-                        return;
-                    }
-
-                    var player = context.player();
-
-                    var hand = payload.offHand()
-                            ? net.minecraft.world.InteractionHand.OFF_HAND
-                            : net.minecraft.world.InteractionHand.MAIN_HAND;
-
-                    var stack = player.getItemInHand(hand);
-
-                    // Reject transmission if the player is not holding an HTX.
-                    if (!stack.is(MRLT.HTX.get())) {
-                        return;
-                    }
-
-                    var receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
-                    // Check whether the HTX is bound to a receiver.
-                    if (receiverId == null) {
-                        player.displayClientMessage(
-                                net.minecraft.network.chat.Component.literal(
-                                        "HTX not bound"
-                                ),
-                                true
-                        );
-                        return;
-                    }
-                    var receiver = ReceiverRegistry.get(receiverId);
-                    if (receiver != null) {
-                        receiver.receiveSignal(payload.signalLevel());
-
-                        player.displayClientMessage(
-                                net.minecraft.network.chat.Component.literal(
-                                        "Level " + payload.signalLevel() + " delivered"
-                                ),
-                                true
-                        );
-                    } else {
-                        player.displayClientMessage(
-                                net.minecraft.network.chat.Component.literal(
-                                        "Receiver unavailable"
-                                ),
-                                true
-                        );
-                    }
-                }
+                MRLTNetworking::handleTransmit
         );
         registrar.playToServer(
                 HTXConfigurePayload.TYPE,
@@ -83,6 +32,51 @@ public final class MRLTNetworking {
                 HTXUnbindPayload.STREAM_CODEC,
                 MRLTNetworking::handleUnbind
         );
+    }
+    private static void handleTransmit(HTXTransmitPayload payload, IPayloadContext context) {
+        // Reject invalid redstone levels (1-15).
+        if (payload.signalLevel() < 1 || payload.signalLevel() > 15) {
+            return;
+        }
+
+        var player = context.player();
+
+        var hand = payload.offHand()
+                ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND;
+
+        var stack = player.getItemInHand(hand);
+
+        // Reject transmission if the player is not holding an HTX.
+        if (!stack.is(MRLT.HTX.get())) {
+            return;
+        }
+
+        var receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
+        // Check whether the HTX is bound to a receiver.
+        if (receiverId == null) {
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.literal("HTX not bound"),
+                    true
+            );
+            return;
+        }
+        var receiver = ReceiverRegistry.get(receiverId);
+        if (receiver != null) {
+            receiver.receiveSignal(payload.signalLevel());
+
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.literal(
+                            "Level " + payload.signalLevel() + " delivered"
+                    ),
+                    true
+            );
+        } else {
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.literal("Receiver unavailable"),
+                    true
+            );
+        }
     }
     private static void handleConfigure(
             HTXConfigurePayload payload,
