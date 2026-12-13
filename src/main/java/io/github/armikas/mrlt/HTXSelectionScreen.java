@@ -41,9 +41,17 @@ public class HTXSelectionScreen extends Screen {
         }
 
         if (scrollY < 0) {
-            selectedLevel = Math.min(selectedLevel + 1, MAX_SIGNAL_LEVEL);
+            // Scroll down: next channel; after the last one, wrap to the first.
+            // From "no selection" (0) this lands on channel 1.
+            selectedLevel = selectedLevel >= MAX_SIGNAL_LEVEL
+                    ? MIN_SIGNAL_LEVEL
+                    : selectedLevel + 1;
         } else if (scrollY > 0) {
-            selectedLevel = Math.max(selectedLevel - 1, NO_SELECTION);
+            // Scroll up: previous channel; before the first one, wrap to the last.
+            // From "no selection" (0) this lands on channel 15.
+            selectedLevel = selectedLevel <= MIN_SIGNAL_LEVEL
+                    ? MAX_SIGNAL_LEVEL
+                    : selectedLevel - 1;
         }
         return true;
     }
