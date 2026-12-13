@@ -60,6 +60,11 @@ public class HTXSelectionScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         // While editing a label, clicks only go to the text box; never transmit.
         if (labelBox != null) {
+            // Left-click outside the edit box saves the label (and never transmits).
+            if (button == 0 && !labelBox.isMouseOver(mouseX, mouseY)) {
+                saveEdit();
+                return true;
+            }
             super.mouseClicked(mouseX, mouseY, button);
             return true;
         }
@@ -67,12 +72,16 @@ public class HTXSelectionScreen extends Screen {
         boolean channelSelected = selectedLevel >= MIN_SIGNAL_LEVEL
                 && selectedLevel <= MAX_SIGNAL_LEVEL;
 
-        if (button == 1 && channelSelected) {
-            if (hasShiftDown()) {
-                assignQuickAccess(selectedLevel);
-            } else {
-                startEditing(selectedLevel);
+        if (button == 1) {
+            // Edit / Quick Access assignment only when pointing at the highlighted row.
+            if (channelSelected && isOverSelectedRow(mouseX, mouseY)) {
+                if (hasShiftDown()) {
+                    assignQuickAccess(selectedLevel);
+                } else {
+                    startEditing(selectedLevel);
+                }
             }
+            // Right-click elsewhere does nothing for now (closing comes in the next step).
             return true;
         }
 
@@ -262,6 +271,20 @@ public class HTXSelectionScreen extends Screen {
 
     private int lineY(int channel) {
         return listTop() + HEADER_HEIGHT + (channel - 1) * LINE_HEIGHT;
+    }
+
+    private boolean isOverSelectedRow(double mouseX, double mouseY) {
+        if (selectedLevel < MIN_SIGNAL_LEVEL || selectedLevel > MAX_SIGNAL_LEVEL) {
+            return false;
+        }
+
+        int centerX = this.width / 2;
+        int top = lineY(selectedLevel) - 1; // same area as the drawn highlight bar
+
+        return mouseX >= centerX - HIGHLIGHT_HALF_WIDTH
+                && mouseX < centerX + HIGHLIGHT_HALF_WIDTH
+                && mouseY >= top
+                && mouseY < top + LINE_HEIGHT;
     }
 
     private void startEditing(int channel) {
