@@ -5,6 +5,16 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public final class MRLTNetworking {
+    // Starting values; to be tuned by in-game testing. 20 ticks = 1 second.
+    private static final int NORMAL_COOLDOWN_TICKS = 40;
+    private static final int QUICK_ACCESS_COOLDOWN_TICKS = 20;
+
+    // Last successful transmission time (game time in ticks) per player.
+    // Normal channels share one cooldown; Quick Access has its own.
+    private static final java.util.Map<java.util.UUID, Long> LAST_NORMAL_TRANSMIT =
+            new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> LAST_QUICK_TRANSMIT =
+            new java.util.HashMap<>();
 
     private MRLTNetworking() {
     }
@@ -61,9 +71,28 @@ public final class MRLTNetworking {
             );
             return;
         }
+        long now = player.level().getGameTime();
+        var lastTransmit = payload.quickAccess() ? LAST_QUICK_TRANSMIT : LAST_NORMAL_TRANSMIT;
+        int cooldownTicks = payload.quickAccess()
+                ? QUICK_ACCESS_COOLDOWN_TICKS
+                : NORMAL_COOLDOWN_TICKS;
+
+        Long last = lastTransmit.get(player.getUUID());
+        if (last != null) {
+            long elapsed = now - last;
+            // elapsed < 0 means the stored time is from another world/session: ignore it.
+            if (elapsed >= 0 && elapsed < cooldownTicks) {
+                player.displayClientMessage(
+                        net.minecraft.network.chat.Component.literal("Cooldown active"),
+                        true
+                );
+                return;
+            }
+        }
         var receiver = ReceiverRegistry.get(receiverId);
         if (receiver != null) {
             receiver.receiveSignal(payload.signalLevel());
+            lastTransmit.put(player.getUUID(), now);
 
             player.displayClientMessage(
                     net.minecraft.network.chat.Component.literal(
