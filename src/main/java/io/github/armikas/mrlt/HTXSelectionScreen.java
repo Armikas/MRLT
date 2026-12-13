@@ -33,6 +33,11 @@ public class HTXSelectionScreen extends Screen {
         super(Component.literal("HTX Channel Selector"));
         this.hand = hand;
     }
+    @Override
+    public boolean isPauseScreen() {
+        // Keep the world running while the selector is open (matters in singleplayer).
+        return false;
+    }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -80,8 +85,10 @@ public class HTXSelectionScreen extends Screen {
                 } else {
                     startEditing(selectedLevel);
                 }
+            } else {
+                // Right-click anywhere else closes the selector.
+                this.onClose();
             }
-            // Right-click elsewhere does nothing for now (closing comes in the next step).
             return true;
         }
 
@@ -93,7 +100,6 @@ public class HTXSelectionScreen extends Screen {
                             false
                     )
             );
-            this.onClose();
 
             return true;
         }
@@ -242,7 +248,6 @@ public class HTXSelectionScreen extends Screen {
                         )
                 );
 
-                this.onClose();
             }
 
             return true;
