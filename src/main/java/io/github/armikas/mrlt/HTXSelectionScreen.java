@@ -18,6 +18,8 @@ public class HTXSelectionScreen extends Screen {
     private static final int LINE_HEIGHT = 10;
     private static final int HEADER_HEIGHT = 14;
     private static final int HIGHLIGHT_HALF_WIDTH = 84;
+    // How long a result stays in the status line. Independent of the cooldown length.
+    private static final int FEEDBACK_DURATION_TICKS = 40;
 
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
@@ -292,6 +294,30 @@ public class HTXSelectionScreen extends Screen {
 
         // Nothing received since this screen opened: leave the line empty.
         if (result == null || result == resultAtOpen) {
+            return;
+        }
+
+        var level = Minecraft.getInstance().level;
+
+        if (level == null) {
+            return;
+        }
+
+        long now = level.getGameTime();
+        long age = now - HTXResultClient.receivedAtTick();
+
+        // Feedback has expired: show "Ready" once the normal cooldown is over,
+        // otherwise leave the line empty.
+        if (age >= FEEDBACK_DURATION_TICKS) {
+            if (now >= HTXResultClient.normalReadyAtTick()) {
+                guiGraphics.drawCenteredString(
+                        this.font,
+                        "Ready",
+                        centerX,
+                        statusY(),
+                        0xAAAAAA
+                );
+            }
             return;
         }
 
