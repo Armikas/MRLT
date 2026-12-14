@@ -306,18 +306,8 @@ public class HTXSelectionScreen extends Screen {
         long now = level.getGameTime();
         long age = now - HTXResultClient.receivedAtTick();
 
-        // Feedback has expired: show "Ready" once the normal cooldown is over,
-        // otherwise leave the line empty.
+        // Feedback has expired: leave the status line empty.
         if (age >= FEEDBACK_DURATION_TICKS) {
-            if (now >= HTXResultClient.normalReadyAtTick()) {
-                guiGraphics.drawCenteredString(
-                        this.font,
-                        "Ready",
-                        centerX,
-                        statusY(),
-                        0xAAAAAA
-                );
-            }
             return;
         }
 
