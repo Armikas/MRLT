@@ -1,6 +1,5 @@
 package io.github.armikas.mrlt;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -100,8 +99,7 @@ public class HTXItem extends Item {
                 return InteractionResultHolder.success(stack);
             }
 
-            Minecraft.getInstance()
-                    .setScreen(new HTXSelectionScreen(hand));
+            ClientScreens.openSelector(hand);
 
             return InteractionResultHolder.success(stack);
         }
@@ -110,8 +108,7 @@ public class HTXItem extends Item {
             // Unbinding needs confirmation; the server performs it after the
             // player confirms (see MRLTNetworking.handleUnbind).
             if (stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
-                Minecraft.getInstance()
-                        .setScreen(new HTXUnbindConfirmScreen(hand));
+                ClientScreens.openUnbindConfirm(hand);
 
                 return InteractionResultHolder.success(stack);
             }
