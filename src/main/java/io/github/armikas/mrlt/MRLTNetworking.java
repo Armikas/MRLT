@@ -74,10 +74,6 @@ public final class MRLTNetworking {
         var receiverId = stack.get(ModDataComponents.BOUND_RECEIVER.get());
         // Check whether the HTX is bound to a receiver.
         if (receiverId == null) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("HTX not bound"),
-                    true
-            );
             sendResult(player, HTXResultPayload.NOT_BOUND, payload.signalLevel(), 0, payload.quickAccess());
             return;
         }
@@ -92,10 +88,6 @@ public final class MRLTNetworking {
             long elapsed = now - last;
             // elapsed < 0 means the stored time is from another world/session: ignore it.
             if (elapsed >= 0 && elapsed < cooldownTicks) {
-                player.displayClientMessage(
-                        net.minecraft.network.chat.Component.literal("Cooldown active"),
-                        true
-                );
                 // For COOLDOWN, the packet carries the ticks still remaining.
                 sendResult(player, HTXResultPayload.COOLDOWN, payload.signalLevel(),
                         (int) (cooldownTicks - elapsed), payload.quickAccess());
@@ -107,20 +99,10 @@ public final class MRLTNetworking {
             receiver.receiveSignal(payload.signalLevel());
             lastTransmit.put(player.getUUID(), now);
 
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal(
-                            "Level " + payload.signalLevel() + " delivered"
-                    ),
-                    true
-            );
             // For DELIVERED, the packet carries the full cooldown that just started.
             sendResult(player, HTXResultPayload.DELIVERED, payload.signalLevel(),
                     cooldownTicks, payload.quickAccess());
         } else {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Receiver unavailable"),
-                    true
-            );
             sendResult(player, HTXResultPayload.RECEIVER_UNAVAILABLE, payload.signalLevel(),
                     0, payload.quickAccess());
         }
