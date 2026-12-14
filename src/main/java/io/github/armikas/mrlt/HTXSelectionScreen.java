@@ -28,6 +28,9 @@ public class HTXSelectionScreen extends Screen {
 
     // True only if this screen saw the Space key being pressed.
     private boolean spaceArmed = false;
+    // The last result that existed when this screen opened; it is never shown,
+    // so an old result from an earlier session cannot appear as new feedback.
+    private final HTXResultPayload resultAtOpen = HTXResultClient.lastResult();
 
     public HTXSelectionScreen(InteractionHand hand) {
         super(Component.literal("HTX Channel Selector"));
@@ -190,6 +193,7 @@ public class HTXSelectionScreen extends Screen {
                     y,
                     selected ? 0xFFFF55 : 0xAAAAAA
             );
+            drawStatus(guiGraphics, centerX);
         }
     }
 
@@ -276,6 +280,48 @@ public class HTXSelectionScreen extends Screen {
 
     private int lineY(int channel) {
         return listTop() + HEADER_HEIGHT + (channel - 1) * LINE_HEIGHT;
+    }
+
+    private int statusY() {
+        // One line below the last channel row, with a small gap.
+        return lineY(HTXConfiguration.CHANNEL_COUNT) + LINE_HEIGHT + 4;
+    }
+
+    private void drawStatus(GuiGraphics guiGraphics, int centerX) {
+        HTXResultPayload result = HTXResultClient.lastResult();
+
+        // Nothing received since this screen opened: leave the line empty.
+        if (result == null || result == resultAtOpen) {
+            return;
+        }
+
+        String text;
+        int color;
+
+        switch (result.result()) {
+            case HTXResultPayload.DELIVERED -> {
+                text = "Level " + result.signalLevel() + " delivered";
+                color = 0x55FF55;
+            }
+            case HTXResultPayload.RECEIVER_UNAVAILABLE -> {
+                text = "Receiver unavailable";
+                color = 0xFF5555;
+            }
+            case HTXResultPayload.NOT_BOUND -> {
+                text = "HTX not bound";
+                color = 0xFF5555;
+            }
+            case HTXResultPayload.COOLDOWN -> {
+                text = "Cooldown active";
+                color = 0xFFAA00;
+            }
+            default -> {
+                text = "Transmission rejected";
+                color = 0xFF5555;
+            }
+        }
+
+        guiGraphics.drawCenteredString(this.font, text, centerX, statusY(), color);
     }
 
     private boolean isOverSelectedRow(double mouseX, double mouseY) {

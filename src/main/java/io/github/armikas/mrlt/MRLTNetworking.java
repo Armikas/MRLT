@@ -42,14 +42,22 @@ public final class MRLTNetworking {
                 HTXUnbindPayload.STREAM_CODEC,
                 MRLTNetworking::handleUnbind
         );
+        registrar.playToClient(
+                HTXResultPayload.TYPE,
+                HTXResultPayload.STREAM_CODEC,
+                HTXResultClient::handle
+        );
     }
     private static void handleTransmit(HTXTransmitPayload payload, IPayloadContext context) {
-        // Reject invalid redstone levels (1-15).
-        if (payload.signalLevel() < 1 || payload.signalLevel() > 15) {
+        if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer player)) {
             return;
         }
 
-        var player = context.player();
+        // Reject invalid redstone levels (1-15).
+        if (payload.signalLevel() < 1 || payload.signalLevel() > 15) {
+            sendResult(player, HTXResultPayload.REJECTED, payload.signalLevel(), 0, payload.quickAccess());
+            return;
+        }
 
         var hand = payload.offHand()
                 ? net.minecraft.world.InteractionHand.OFF_HAND
@@ -59,6 +67,7 @@ public final class MRLTNetworking {
 
         // Reject transmission if the player is not holding an HTX.
         if (!stack.is(MRLT.HTX.get())) {
+            sendResult(player, HTXResultPayload.REJECTED, payload.signalLevel(), 0, payload.quickAccess());
             return;
         }
 
@@ -69,6 +78,7 @@ public final class MRLTNetworking {
                     net.minecraft.network.chat.Component.literal("HTX not bound"),
                     true
             );
+            sendResult(player, HTXResultPayload.NOT_BOUND, payload.signalLevel(), 0, payload.quickAccess());
             return;
         }
         long now = player.level().getGameTime();
@@ -86,6 +96,9 @@ public final class MRLTNetworking {
                         net.minecraft.network.chat.Component.literal("Cooldown active"),
                         true
                 );
+                // For COOLDOWN, the packet carries the ticks still remaining.
+                sendResult(player, HTXResultPayload.COOLDOWN, payload.signalLevel(),
+                        (int) (cooldownTicks - elapsed), payload.quickAccess());
                 return;
             }
         }
@@ -100,13 +113,32 @@ public final class MRLTNetworking {
                     ),
                     true
             );
+            // For DELIVERED, the packet carries the full cooldown that just started.
+            sendResult(player, HTXResultPayload.DELIVERED, payload.signalLevel(),
+                    cooldownTicks, payload.quickAccess());
         } else {
             player.displayClientMessage(
                     net.minecraft.network.chat.Component.literal("Receiver unavailable"),
                     true
             );
+            sendResult(player, HTXResultPayload.RECEIVER_UNAVAILABLE, payload.signalLevel(),
+                    0, payload.quickAccess());
         }
     }
+
+    private static void sendResult(
+            net.minecraft.server.level.ServerPlayer player,
+            int result,
+            int signalLevel,
+            int cooldownTicks,
+            boolean quickAccess
+    ) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+                player,
+                new HTXResultPayload(result, signalLevel, cooldownTicks, quickAccess)
+        );
+    }
+
     private static void handleConfigure(
             HTXConfigurePayload payload,
             IPayloadContext context
