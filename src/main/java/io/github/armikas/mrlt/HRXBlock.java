@@ -10,6 +10,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+import java.util.List;
 
 public class HRXBlock extends Block implements EntityBlock {
 
@@ -47,5 +53,32 @@ public class HRXBlock extends Block implements EntityBlock {
         if (blockEntity instanceof HRXBlockEntity hrx) {
             hrx.resetOutput();
         }
+    }
+    @Override
+    public void appendHoverText(
+            @NotNull ItemStack stack,
+            @NotNull Item.TooltipContext context,
+            @NotNull List<Component> tooltipComponents,
+            @NotNull TooltipFlag tooltipFlag
+    ) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+
+        boolean shiftDown = MRLTTooltips.shiftHeld();
+        MRLTTooltips.addHoldForSummary(tooltipComponents, shiftDown);
+
+        if (!shiftDown) {
+            return;
+        }
+
+        MRLTTooltips.addBlank(tooltipComponents);
+        MRLTTooltips.addSummary(tooltipComponents, "tooltip.mrlt.hrx.summary");
+        MRLTTooltips.addBlank(tooltipComponents);
+
+        MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.hrx.bind.condition");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.hrx.bind.behaviour");
+
+        // Plain grey note: MRLT does not load chunks itself.
+        MRLTTooltips.addBlank(tooltipComponents);
+        MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.hrx.loaded");
     }
 }

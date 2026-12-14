@@ -11,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
 
 import java.util.UUID;
 
@@ -116,5 +118,43 @@ public class HTXItem extends Item {
         }
 
         return super.use(level, player, hand);
+    }
+    @Override
+    public void appendHoverText(
+            @NotNull ItemStack stack,
+            @NotNull Item.TooltipContext context,
+            @NotNull List<Component> tooltipComponents,
+            @NotNull TooltipFlag tooltipFlag
+    ) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+
+        boolean shiftDown = MRLTTooltips.shiftHeld();
+        MRLTTooltips.addHoldForSummary(tooltipComponents, shiftDown);
+
+        if (!shiftDown) {
+            return;
+        }
+
+        MRLTTooltips.addBlank(tooltipComponents);
+        MRLTTooltips.addSummary(tooltipComponents, "tooltip.mrlt.htx.summary");
+        MRLTTooltips.addBlank(tooltipComponents);
+
+        if (!stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
+            MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.htx.unbound.condition");
+            MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.unbound.behaviour");
+            return;
+        }
+
+        MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.htx.bound.use.condition");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.bound.use.behaviour");
+        MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.htx.bound.unbind.condition");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.bound.unbind.behaviour");
+
+        MRLTTooltips.addCondition(tooltipComponents, "tooltip.mrlt.htx.selector.condition");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.selector.scroll");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.selector.send");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.selector.rename");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.selector.quick_assign");
+        MRLTTooltips.addBehaviour(tooltipComponents, "tooltip.mrlt.htx.selector.quick_send");
     }
 }

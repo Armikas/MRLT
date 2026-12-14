@@ -1,4 +1,26 @@
 {
   "item.mrlt.htx": "HTX - Handheld Transmitter",
-  "block.mrlt.hrx": "HRX - High-gain Receiver"
+  "block.mrlt.hrx": "HRX - High-gain Receiver",
+
+  "tooltip.mrlt.hold_for_summary": "Hold %s for Summary",
+  "tooltip.mrlt.shift_key": "[Shift]",
+
+  "tooltip.mrlt.htx.summary": "Sends redstone levels 1-15 to its bound HRX.",
+  "tooltip.mrlt.htx.unbound.condition": "When right-clicking an HRX:",
+  "tooltip.mrlt.htx.unbound.behaviour": "Binds to that HRX",
+  "tooltip.mrlt.htx.bound.use.condition": "When right-clicked:",
+  "tooltip.mrlt.htx.bound.use.behaviour": "Opens the channel selector",
+  "tooltip.mrlt.htx.bound.unbind.condition": "When Shift + right-clicked:",
+  "tooltip.mrlt.htx.bound.unbind.behaviour": "Unbinds from the HRX (asks to confirm)",
+  "tooltip.mrlt.htx.selector.condition": "In the channel selector:",
+  "tooltip.mrlt.htx.selector.scroll": "Scroll: choose a channel",
+  "tooltip.mrlt.htx.selector.send": "Left-click: send",
+  "tooltip.mrlt.htx.selector.rename": "Right-click on the highlighted channel: rename",
+  "tooltip.mrlt.htx.selector.quick_assign": "Shift + right-click on it: set Quick Access",
+  "tooltip.mrlt.htx.selector.quick_send": "Space: send the Quick Access channel",
+
+  "tooltip.mrlt.hrx.summary": "Outputs the level sent by a bound HTX as a short redstone pulse.",
+  "tooltip.mrlt.hrx.bind.condition": "When right-clicked with an HTX:",
+  "tooltip.mrlt.hrx.bind.behaviour": "Binds that HTX to this receiver",
+  "tooltip.mrlt.hrx.loaded": "Receives only while its chunk is loaded."
 }
