@@ -94,9 +94,15 @@ public final class MRLTNetworking {
                 return;
             }
         }
-        var receiver = ReceiverRegistry.get(receiverId);
-        if (receiver != null) {
-            receiver.receiveSignal(payload.signalLevel());
+        boolean delivered = false;
+        for (HRXBlockEntity receiver : ReceiverRegistry.getAll(receiverId)) {
+            // Defensive: skip a block entity that was removed but not yet unregistered.
+            if (!receiver.isRemoved()) {
+                receiver.receiveSignal(payload.signalLevel());
+                delivered = true;
+            }
+        }
+        if (delivered) {
             lastTransmit.put(player.getUUID(), now);
 
             // For DELIVERED, the packet carries the full cooldown that just started.
