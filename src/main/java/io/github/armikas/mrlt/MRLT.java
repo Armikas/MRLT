@@ -12,6 +12,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(MRLT.MODID)
@@ -23,7 +26,14 @@ public class MRLT {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
-    public static final DeferredBlock<HRXBlock> HRX = BLOCKS.registerBlock("hrx", HRXBlock::new);
+    public static final DeferredBlock<HRXBlock> HRX = BLOCKS.registerBlock(
+            "hrx",
+            HRXBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0f, 6.0f)
+                    .sound(SoundType.METAL)
+    );
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HRXBlockEntity>> HRX_BLOCK_ENTITY =
             BLOCK_ENTITY_TYPES.register(
                     "hrx",
