@@ -3,7 +3,7 @@ package io.github.armikas.mrlt;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
-
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -30,7 +30,8 @@ public class MRLT {
                     () -> BlockEntityType.Builder.of(HRXBlockEntity::new, HRX.get()).build(null)
             );
     public static final DeferredItem<BlockItem> HRX_ITEM = ITEMS.registerSimpleBlockItem("hrx", HRX);
-    public static final DeferredItem<HTXItem> HTX = ITEMS.registerItem("htx", HTXItem::new);
+    public static final DeferredItem<HTXItem> HTX =
+            ITEMS.registerItem("htx", HTXItem::new, new Item.Properties().stacksTo(1));
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // NeoForge provides the mod event bus when constructing the mod.
