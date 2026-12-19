@@ -42,11 +42,11 @@ displayName="${mod_name}" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="Armikas"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Wirelessly transmit any of the 15 redstone levels from a handheld transmitter (HTX) to a bound receiver (HRX), at unlimited distance while the receiver's chunk is loaded. Each HTX has 15 nameable channels and a Quick Access key.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
