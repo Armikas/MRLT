@@ -3,7 +3,10 @@
 MRLT - Multi-channel Redstone Level Transmitter
 Copyright (c) 2026 Armikas
 
-This project uses two licenses.
+This project uses two licenses. Build files taken from the NeoForge MDK
+template (such as `build.gradle`, `settings.gradle`, `gradlew` and the Gradle
+wrapper) remain under the NeoForged project's MIT license; see
+`TEMPLATE_LICENSE.txt`.
 
 ## Code: MIT License
 
