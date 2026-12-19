@@ -22,5 +22,28 @@
   "tooltip.mrlt.hrx.summary": "Outputs the level sent by a bound HTX as a short redstone pulse.",
   "tooltip.mrlt.hrx.bind.condition": "When right-clicked with an HTX:",
   "tooltip.mrlt.hrx.bind.behaviour": "Binds that HTX to this receiver",
-  "tooltip.mrlt.hrx.loaded": "Receives only while its chunk is loaded."
+  "tooltip.mrlt.hrx.loaded": "Receives only while its chunk is loaded.",
+
+  "message.mrlt.htx.bound": "HTX bound to HRX",
+  "message.mrlt.htx.already_bound_same": "HTX already bound to this HRX",
+  "message.mrlt.htx.already_bound_other": "HTX already bound to another HRX",
+  "message.mrlt.htx.not_bound": "HTX not bound",
+  "message.mrlt.htx.unbound": "HTX unbound",
+
+  "screen.mrlt.selector.title": "HTX Channel Selector",
+  "screen.mrlt.selector.select_channel": "Select Channel",
+  "screen.mrlt.selector.redstone_level": "Redstone level %s",
+  "screen.mrlt.selector.default_label": "Channel %s",
+  "screen.mrlt.selector.label_box": "Channel label",
+
+  "status.mrlt.delivered": "Level %s delivered",
+  "status.mrlt.receiver_unavailable": "Receiver unavailable",
+  "status.mrlt.not_bound": "HTX not bound",
+  "status.mrlt.cooldown": "Cooldown active",
+  "status.mrlt.rejected": "Transmission rejected",
+
+  "screen.mrlt.unbind.title": "Unbind HTX",
+  "screen.mrlt.unbind.question": "Unbind this HTX from its receiver?",
+  "screen.mrlt.unbind.warning": "Channel labels and Quick Access will be cleared.",
+  "screen.mrlt.unbind.confirm": "Unbind"
 }

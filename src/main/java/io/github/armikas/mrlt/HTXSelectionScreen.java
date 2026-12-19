@@ -46,7 +46,7 @@ public class HTXSelectionScreen extends Screen {
     private final HTXResultPayload resultAtOpen = HTXResultClient.lastResult();
 
     public HTXSelectionScreen(InteractionHand hand) {
-        super(Component.literal("HTX Channel Selector"));
+        super(Component.translatable("screen.mrlt.selector.title"));
         this.hand = hand;
     }
     @Override
@@ -174,9 +174,9 @@ public class HTXSelectionScreen extends Screen {
 
         int centerX = this.width / 2;
 
-        String header = selectedLevel == NO_SELECTION
-                ? "Select Channel"
-                : "Redstone level " + selectedLevel;
+        Component header = selectedLevel == NO_SELECTION
+                ? Component.translatable("screen.mrlt.selector.select_channel")
+                : Component.translatable("screen.mrlt.selector.redstone_level", selectedLevel);
 
         guiGraphics.drawCenteredString(
                 this.font,
@@ -218,7 +218,7 @@ public class HTXSelectionScreen extends Screen {
 
             String label = configuration != null
                     ? configuration.channelLabel(channel)
-                    : "Channel " + channel;
+                    : Component.translatable("screen.mrlt.selector.default_label", channel).getString();
 
             boolean selected = channel == selectedLevel;
             int y = lineY(channel);
@@ -369,28 +369,28 @@ public class HTXSelectionScreen extends Screen {
             return;
         }
 
-        String text;
+        Component text;
         int color;
 
         switch (result.result()) {
             case HTXResultPayload.DELIVERED -> {
-                text = "Level " + result.signalLevel() + " delivered";
+                text = Component.translatable("status.mrlt.delivered", result.signalLevel());
                 color = 0x55FF55;
             }
             case HTXResultPayload.RECEIVER_UNAVAILABLE -> {
-                text = "Receiver unavailable";
+                text = Component.translatable("status.mrlt.receiver_unavailable");
                 color = 0xFF5555;
             }
             case HTXResultPayload.NOT_BOUND -> {
-                text = "HTX not bound";
+                text = Component.translatable("status.mrlt.not_bound");
                 color = 0xFF5555;
             }
             case HTXResultPayload.COOLDOWN -> {
-                text = "Cooldown active";
+                text = Component.translatable("status.mrlt.cooldown");
                 color = 0xFFAA00;
             }
             default -> {
-                text = "Transmission rejected";
+                text = Component.translatable("status.mrlt.rejected");
                 color = 0xFF5555;
             }
         }
@@ -417,7 +417,7 @@ public class HTXSelectionScreen extends Screen {
 
         String current = configuration != null
                 ? configuration.channelLabel(channel)
-                : "Channel " + channel;
+                : Component.translatable("screen.mrlt.selector.default_label", channel).getString();
 
         spaceArmed = false;
         editingChannel = channel;
@@ -430,7 +430,7 @@ public class HTXSelectionScreen extends Screen {
                 lineY(channel),
                 HIGHLIGHT_HALF_WIDTH * 2 - 8,
                 LINE_HEIGHT,
-                Component.literal("Channel label")
+                Component.translatable("screen.mrlt.selector.label_box")
         );
         // No vanilla frame; the edit bar is drawn in renderBackground instead.
         labelBox.setBordered(false);

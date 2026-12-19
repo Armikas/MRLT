@@ -17,7 +17,7 @@ public class HTXUnbindConfirmScreen extends Screen {
     private final InteractionHand hand;
 
     public HTXUnbindConfirmScreen(InteractionHand hand) {
-        super(Component.literal("Unbind HTX"));
+        super(Component.translatable("screen.mrlt.unbind.title"));
         this.hand = hand;
     }
 
@@ -29,7 +29,7 @@ public class HTXUnbindConfirmScreen extends Screen {
         // Cancel is on the left; the destructive action is on the right.
         addRenderableWidget(
                 Button.builder(
-                                Component.literal("Cancel"),
+                                Component.translatable("gui.cancel"),
                                 button -> this.onClose()
                         )
                         .bounds(
@@ -43,7 +43,7 @@ public class HTXUnbindConfirmScreen extends Screen {
 
         addRenderableWidget(
                 Button.builder(
-                                Component.literal("Unbind"),
+                                Component.translatable("screen.mrlt.unbind.confirm"),
                                 button -> confirm()
                         )
                         .bounds(
@@ -68,7 +68,7 @@ public class HTXUnbindConfirmScreen extends Screen {
 
         guiGraphics.drawCenteredString(
                 this.font,
-                "Unbind this HTX from its receiver?",
+                Component.translatable("screen.mrlt.unbind.question"),
                 centerX,
                 this.height / 2 - 24,
                 0xFFFFFF
@@ -76,7 +76,7 @@ public class HTXUnbindConfirmScreen extends Screen {
 
         guiGraphics.drawCenteredString(
                 this.font,
-                "Channel labels and Quick Access will be cleared.",
+                Component.translatable("screen.mrlt.unbind.warning"),
                 centerX,
                 this.height / 2 - 10,
                 0xAAAAAA

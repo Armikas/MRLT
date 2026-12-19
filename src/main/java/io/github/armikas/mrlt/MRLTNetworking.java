@@ -235,7 +235,7 @@ public final class MRLTNetworking {
         stack.remove(ModDataComponents.HTX_CONFIGURATION.get());
 
         player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal("HTX unbound"),
+                net.minecraft.network.chat.Component.translatable("message.mrlt.htx.unbound"),
                 true
         );
     }

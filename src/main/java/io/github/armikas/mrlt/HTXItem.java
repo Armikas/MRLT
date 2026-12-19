@@ -40,14 +40,14 @@ public class HTXItem extends Item {
             if (existingReceiverId!= null) {
                 UUID clickedReceiverId = hrx.getReceiverId();
 
-                String message =
+                String messageKey =
                         existingReceiverId.equals(clickedReceiverId)
-                                ? "HTX already bound to this HRX"
-                                : "HTX already bound to another HRX";
+                                ? "message.mrlt.htx.already_bound_same"
+                                : "message.mrlt.htx.already_bound_other";
 
                 if (context.getPlayer() instanceof Player player) {
                     player.displayClientMessage(
-                            Component.literal(message),
+                            Component.translatable(messageKey),
                             true
                     );
                 }
@@ -69,7 +69,7 @@ public class HTXItem extends Item {
 
             if (context.getPlayer() instanceof Player player) {
                 player.displayClientMessage(
-                        Component.literal("HTX bound to HRX"),
+                        Component.translatable("message.mrlt.htx.bound"),
                         true
                 );
             }
@@ -92,7 +92,7 @@ public class HTXItem extends Item {
             // An unbound HTX has no destination to select.
             if (!stack.has(ModDataComponents.BOUND_RECEIVER.get())) {
                 player.displayClientMessage(
-                        Component.literal("HTX not bound"),
+                        Component.translatable("message.mrlt.htx.not_bound"),
                         true
                 );
 
