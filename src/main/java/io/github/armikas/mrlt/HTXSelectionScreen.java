@@ -76,6 +76,22 @@ public class HTXSelectionScreen extends Screen {
         );
 
         RenderSystem.disableBlend();
+        // Edit bar behind the label text box: highlight plus a cyan underline.
+        if (labelBox != null) {
+            int centerX = this.width / 2;
+            int y = lineY(editingChannel);
+
+            guiGraphics.fill(
+                    centerX - HIGHLIGHT_HALF_WIDTH, y - 1,
+                    centerX + HIGHLIGHT_HALF_WIDTH, y + LINE_HEIGHT - 1,
+                    0x55FFFFFF
+            );
+            guiGraphics.fill(
+                    centerX - HIGHLIGHT_HALF_WIDTH, y + LINE_HEIGHT - 1,
+                    centerX + HIGHLIGHT_HALF_WIDTH, y + LINE_HEIGHT,
+                    0xFF55FFFF
+            );
+        }
     }
 
     @Override
@@ -406,14 +422,19 @@ public class HTXSelectionScreen extends Screen {
         spaceArmed = false;
         editingChannel = channel;
 
+        int centerX = this.width / 2;
+
         labelBox = new EditBox(
                 this.font,
-                this.width / 2 - 80,
-                lineY(channel) - 2,
-                160,
-                12,
+                centerX - HIGHLIGHT_HALF_WIDTH + 4,
+                lineY(channel),
+                HIGHLIGHT_HALF_WIDTH * 2 - 8,
+                LINE_HEIGHT,
                 Component.literal("Channel label")
         );
+        // No vanilla frame; the edit bar is drawn in renderBackground instead.
+        labelBox.setBordered(false);
+        labelBox.setTextColor(0xFFFF55);
         labelBox.setMaxLength(HTXConfiguration.MAX_LABEL_LENGTH);
         labelBox.setValue(current);
 
