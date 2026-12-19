@@ -29,6 +29,8 @@ public class HTXSelectionScreen extends Screen {
     private static final int PANEL_TEXTURE_SIZE = 256;
     // The panel's top edge (antenna tip) sits this far above listTop().
     private static final int PANEL_TOP_OFFSET = 44;
+    // Widest HTX name that fits inside the screen (176 px) with a small margin.
+    private static final int NAME_MAX_WIDTH = 168;
 
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
@@ -171,9 +173,17 @@ public class HTXSelectionScreen extends Screen {
         var player = Minecraft.getInstance().player;
 
         if (player != null) {
+            String name = player.getItemInHand(hand).getHoverName().getString();
+
+            // Long anvil names are cut to fit the screen and end with "...".
+            if (this.font.width(name) > NAME_MAX_WIDTH) {
+                name = this.font.plainSubstrByWidth(
+                        name, NAME_MAX_WIDTH - this.font.width("...")) + "...";
+            }
+
             guiGraphics.drawCenteredString(
                     this.font,
-                    player.getItemInHand(hand).getHoverName().copy()
+                    Component.literal(name)
                             .withStyle(net.minecraft.ChatFormatting.UNDERLINE),
                     centerX,
                     listTop() - LINE_HEIGHT - 4,
