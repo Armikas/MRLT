@@ -9,6 +9,8 @@ import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.systems.RenderSystem;
 
 public class HTXSelectionScreen extends Screen {
 
@@ -20,6 +22,13 @@ public class HTXSelectionScreen extends Screen {
     private static final int HIGHLIGHT_HALF_WIDTH = 84;
     // How long a result stays in the status line. Independent of the cooldown length.
     private static final int FEEDBACK_DURATION_TICKS = 40;
+    private static final ResourceLocation PANEL_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(MRLT.MODID, "textures/gui/htx_selector.png");
+    private static final int PANEL_WIDTH = 196;
+    private static final int PANEL_HEIGHT = 242;
+    private static final int PANEL_TEXTURE_SIZE = 256;
+    // The panel's top edge (antenna tip) sits this far above listTop().
+    private static final int PANEL_TOP_OFFSET = 44;
 
     private int selectedLevel = NO_SELECTION;
     private final InteractionHand hand;
@@ -42,6 +51,29 @@ public class HTXSelectionScreen extends Screen {
     public boolean isPauseScreen() {
         // Keep the world running while the selector is open (matters in singleplayer).
         return false;
+    }
+    @Override
+    public void renderBackground(
+            @NotNull GuiGraphics guiGraphics,
+            int mouseX,
+            int mouseY,
+            float partialTick) {
+
+        // Blending lets the screen's alpha (≈90%) show the world through it.
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+
+        // The HTX panel goes behind the text and the label edit box.
+        guiGraphics.blit(
+                PANEL_TEXTURE,
+                (this.width - PANEL_WIDTH) / 2,
+                listTop() - PANEL_TOP_OFFSET,
+                0, 0,
+                PANEL_WIDTH, PANEL_HEIGHT,
+                PANEL_TEXTURE_SIZE, PANEL_TEXTURE_SIZE
+        );
+
+        RenderSystem.disableBlend();
     }
 
     @Override
