@@ -19,7 +19,7 @@ distance while the receiver's chunk is loaded.
 ## Requirements
 
 - Minecraft 1.21.1
-- NeoForge 21.1.268 or newer
+- NeoForge 21.1.219 or newer
 
 ## How to use
 
