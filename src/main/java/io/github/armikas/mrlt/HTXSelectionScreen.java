@@ -253,8 +253,10 @@ public class HTXSelectionScreen extends Screen {
                     y,
                     selected ? 0xFFFF55 : 0xAAAAAA
             );
-            drawStatus(guiGraphics, centerX);
         }
+
+        // Once per frame, after the channel list.
+        drawStatus(guiGraphics, centerX);
     }
 
     @Override
