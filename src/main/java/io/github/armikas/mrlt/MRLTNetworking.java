@@ -19,6 +19,12 @@ public final class MRLTNetworking {
     private MRLTNetworking() {
     }
 
+    // Called when the server stops; cooldown times belong to one world/session.
+    public static void clearCooldowns() {
+        LAST_NORMAL_TRANSMIT.clear();
+        LAST_QUICK_TRANSMIT.clear();
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
 

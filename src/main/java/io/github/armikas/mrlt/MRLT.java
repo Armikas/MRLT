@@ -15,6 +15,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(MRLT.MODID)
@@ -54,11 +56,17 @@ public class MRLT {
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         modEventBus.addListener(MRLTNetworking::register);
         modEventBus.addListener(this::addCreative);
+        // Game event (not mod bus): fires when a world is closed or the server stops.
+        NeoForge.EVENT_BUS.addListener(this::onServerStopped);
     }
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
             event.accept(HTX);
             event.accept(HRX_ITEM);
         }
+    }
+    private void onServerStopped(ServerStoppedEvent event) {
+        ReceiverRegistry.clear();
+        MRLTNetworking.clearCooldowns();
     }
 }

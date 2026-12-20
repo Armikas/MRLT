@@ -32,4 +32,8 @@ public class ReceiverRegistry {
             }
         }
     }
+    // Called when the server stops, so nothing survives into the next world or session.
+    public static void clear() {
+        RECEIVERS.clear();
+    }
 }
