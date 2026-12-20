@@ -284,6 +284,13 @@ public class HTXSelectionScreen extends Screen {
             return true;
         }
 
+        // The Inventory key (E by default) closes the selector, like vanilla containers.
+        if (this.minecraft != null
+                && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+            this.onClose();
+            return true;
+        }
+
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
