@@ -36,7 +36,7 @@ distance while the receiver's chunk is loaded.
 - Shift + right-click on the highlighted channel: make it the Quick Access channel
   (marked with `#`)
 - Space: send the Quick Access channel
-- Right-click elsewhere or Esc: close
+- E, Esc or right-click elsewhere: close
 
 The selector stays open after sending and does not pause the game. Results
 appear in the status line at the bottom. Sending has a short cooldown: 2 seconds
